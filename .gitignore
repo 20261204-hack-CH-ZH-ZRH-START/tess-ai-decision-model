@@ -1,0 +1,48 @@
+# Mandatory secret and credential exclusions
+.env*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials*.json
+service-account*.json
+.aws/
+.azure/
+.gcloud/
+secrets/
+
+# Additional keystore and wallet exclusions
+*.jks
+*.keystore
+*.pub.local
+*.mnemonic
+*.seed
+wallet.json
+keystore/
+gha-creds-*.json
+
+# Python & uv artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
