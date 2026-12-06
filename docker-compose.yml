@@ -1,0 +1,58 @@
+# Local development orchestration ONLY (production runs on Azure Container Apps).
+services:
+  tess-ai-decision-model:
+    image: tess-ai-decision-model:${IMAGE_TAG:-dev}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      TESS_SERVICE_NAME: ${TESS_SERVICE_NAME:-tess-ai-decision-model}
+      TESS_ENV: ${TESS_ENV:-development}
+      TESS_HOST: ${TESS_HOST:-0.0.0.0}
+      TESS_DECISION_MODEL_PORT: ${TESS_DECISION_MODEL_PORT:-8084}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8080}
+      SYSTEM_ONE_MODEL_ID: ${SYSTEM_ONE_MODEL_ID:-tess/System-One-Conformal-Router-v1}
+      CONFORMAL_ALPHA: ${CONFORMAL_ALPHA:-0.05}
+      BOOKLET_MIN_CONFIDENCE: ${BOOKLET_MIN_CONFIDENCE:-0.55}
+      BOOKLET_RELAY_CONFIDENCE: ${BOOKLET_RELAY_CONFIDENCE:-0.80}
+      PACK_FREEZE_DATE: ${PACK_FREEZE_DATE:-2026-12-02}
+      REFERENCE_EVAL_DATE: ${REFERENCE_EVAL_DATE:-2026-12-05}
+      KLV_EFFECTIVE_DATE: ${KLV_EFFECTIVE_DATE:-2027-01-01}
+      OFFICIAL_LINK_L01_INFOVAC: ${OFFICIAL_LINK_L01_INFOVAC:-https://www.infovac.ch}
+      OFFICIAL_LINK_L02_SWISSMEDICINFO: ${OFFICIAL_LINK_L02_SWISSMEDICINFO:-https://www.swissmedicinfo.ch}
+      OFFICIAL_LINK_L03_BAG_IMPFPLAN: ${OFFICIAL_LINK_L03_BAG_IMPFPLAN:-https://www.bag.admin.ch/de/schweizerischer-impfplan}
+      OFFICIAL_LINK_L04_BAG_KLV: ${OFFICIAL_LINK_L04_BAG_KLV:-https://www.bag.admin.ch/de/prophylaktische-impfungen}
+      GEMINI_CALIBRATION_ENABLED: ${GEMINI_CALIBRATION_ENABLED:-false}
+      GEMINI_MODEL_ID: ${GEMINI_MODEL_ID:-gemini-2.5-flash}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-2.5}
+    ports:
+      - "${TESS_DECISION_MODEL_PORT:-8084}:${TESS_DECISION_MODEL_PORT:-8084}"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:${TESS_DECISION_MODEL_PORT:-8084}/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - tess_models_net
+
+networks:
+  tess_models_net:
+    driver: bridge
