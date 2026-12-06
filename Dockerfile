@@ -30,7 +30,9 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 COPY README.md ./
 COPY src ./src
+COPY tests ./tests
 RUN uv sync --frozen --no-dev \
+    && python3 -m unittest discover -s tests \
     && chown -R 65534:65534 /app
 
 USER 65534:65534

@@ -24,6 +24,4 @@ venv
 .mypy_cache
 .ruff_cache
 .DS_Store
-README.md
 docker-compose*.yml
-tests
